@@ -30,6 +30,7 @@ READER_NAMES = (
     "pending_contract_renewals",
     "stages",
     "competitions",
+    "competition_reputations",
     "nations",
     "fixtures",
     "officials",

@@ -1217,6 +1217,31 @@ class CompetitionIdPairLayout:
 
 
 @dataclass(frozen=True, slots=True)
+class CompetitionReputationLayout:
+    """Where competition reputation fields sit in the record before a competition's footer.
+
+    `footer_bytes` is the length of the id-pair footer ending each earlier record. Offsets
+    count from the start of the current record. `second_reputation_offset` is read only to
+    reject disagreeing values and is not exported.
+    """
+
+    footer_bytes: int
+    nation_id_offset: int
+    reputation_offset: int
+    rank_offset: int
+    second_reputation_offset: int
+    rank_list_count_offset: int
+    rank_count_bytes: int
+    rank_list_entry_bytes: int
+    maximum_rank_list_entries: int
+    own_id_marker: bytes
+    no_own_id: bytes
+    maximum_reputation: int
+    empty_u16: int
+    empty_u32: int
+
+
+@dataclass(frozen=True, slots=True)
 class RecordStep:
     """One step of a record walk: an optional entry count, then that many entries.
 
@@ -2653,6 +2678,7 @@ type Layout = (
     | StadiumTableLayout
     | StageTableLayout
     | CompetitionIdPairLayout
+    | CompetitionReputationLayout
     | NationTableLayout
     | HumansLayout
     | SquadPlannerLayout

@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from fmsave._layouts import (
+    CompetitionReputationLayout,
     CompetitionTablesLayout,
     LayoutEntry,
     fm27_27_0_0,
@@ -272,7 +273,25 @@ COMPETITION_TABLES = CompetitionTablesLayout(
     competition_overlap_minimum=0.9,
 )
 
+COMPETITION_REPUTATION = CompetitionReputationLayout(
+    footer_bytes=12,
+    nation_id_offset=57,
+    reputation_offset=71,
+    rank_offset=78,
+    second_reputation_offset=82,
+    rank_list_count_offset=108,
+    rank_count_bytes=4,
+    rank_list_entry_bytes=2,
+    maximum_rank_list_entries=100,
+    own_id_marker=b"\x01\x03",
+    no_own_id=b"\x00\xff\xff\xff\xff",
+    maximum_reputation=200,
+    empty_u16=0xFFFF,
+    empty_u32=0xFFFFFFFF,
+)
+
 LAYOUTS = tuple(replace(entry, build=BUILD) for entry in fm27_27_2_0.LAYOUTS) + (
     LayoutEntry("unlisted_after_non_pl_hist_ls", None, BUILD, SEASON_STATS),
     LayoutEntry("unlisted_after_non_pl_hist_ls", None, BUILD, COMPETITION_TABLES),
+    LayoutEntry("game_db", 4000, BUILD, COMPETITION_REPUTATION),
 )

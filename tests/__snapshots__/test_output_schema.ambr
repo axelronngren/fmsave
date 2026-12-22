@@ -172,6 +172,13 @@
         'expected_goals_prevented',
         'expected_goals_prevented_leaderboard',
       ]),
+      'CompetitionReputation': list([
+        'competition_id',
+        'database_id',
+        'nation_id',
+        'reputation',
+        'confederation_rank',
+      ]),
       'CompetitionRules': list([
         'kind',
         'competition_id',

@@ -62,6 +62,7 @@ from fmsave._reader_stats import (
     AffiliateStats,
     ClubStats,
     CompetitionPlayerTableStats,
+    CompetitionReputationStats,
     CompetitionStats,
     CompetitionTeamTableStats,
     ContractStats,
@@ -444,6 +445,7 @@ SEASON_HISTORY_READER = "player_season_history"
 SEASON_STATS_READER = "player_season_stats"
 COMPETITION_PLAYER_STATS_READER = "competition_player_stats"
 COMPETITION_TEAM_STATS_READER = "competition_team_stats"
+COMPETITION_REPUTATIONS_READER = "competition_reputations"
 INJURY_TYPES_READER = "injury_types"
 INJURIES_READER = "injuries"
 FINANCES_READER = "finances"
@@ -1853,6 +1855,27 @@ def check_competition_player_stats(stats: CompetitionPlayerTableStats) -> Reader
         stats.records,
         (),
         FrozenMapping({"frames": stats.frames, "tables": stats.tables}),
+    )
+
+
+def check_competition_reputations(stats: CompetitionReputationStats) -> ReaderCheck:
+    """Report competition-reputation rows and skipped competitions by reason."""
+    return ReaderCheck(
+        COMPETITION_REPUTATIONS_READER,
+        stats.records,
+        (),
+        FrozenMapping(
+            {
+                "skipped_competitions": stats.skipped,
+                "skipped_no_previous_footer": stats.skipped_no_previous_footer,
+                "skipped_no_database_id": stats.skipped_no_database_id,
+                "skipped_rank_list": stats.skipped_rank_list,
+                "skipped_own_id": stats.skipped_own_id,
+                "skipped_reputation_range": stats.skipped_reputation_range,
+                "skipped_reputation_disagreement": stats.skipped_reputation_disagreement,
+                "skipped_truncated": stats.skipped_truncated,
+            }
+        ),
     )
 
 
@@ -3533,6 +3556,7 @@ def validate_save(career_save: Save, *, include_staff_candidates: bool = False) 
         reader_tables += (
             (COMPETITION_TEAM_STATS_READER, career_save.competition_team_stats),
             (COMPETITION_PLAYER_STATS_READER, career_save.competition_player_stats),
+            (COMPETITION_REPUTATIONS_READER, career_save.competition_reputations),
         )
     if save_info.game in ("FM26", "FM27") and _MATCH_REPORTS_SECTION in save_info.section_schemas:
         reader_tables += ((TEAM_MATCH_STATS_READER, career_save.team_match_stats),)

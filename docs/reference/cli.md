@@ -68,34 +68,34 @@ positional arguments:
                         clubs, managed-clubs, board-requests, captaincy,
                         competition-objectives, player-promises, agent-
                         contract-discussions, pending-contract-renewals,
-                        stages, competitions, nations, fixtures, officials,
-                        league-tables, transfer-windows, transfer-offers,
-                        loan-offers, competition-rules, player-match-stats,
-                        team-match-stats, player-season-stats, player-season-
-                        history, competition-player-stats, competition-team-
-                        stats, stadiums, finances, sponsorships, facilities,
-                        affiliates, job-vacancies, staff, staff-lists, injury-
-                        types, injuries, training, mentoring, squad-planner,
-                        tactics, set-pieces, selections; board-requests (only
-                        the manager's own club has these, so any other club
-                        returns no rows); player-promises (only the manager's
-                        own club has these, so any other club returns no
-                        rows); competition-rules (a rules block's competition
-                        is read from the table stored after it, so
-                        --competition returns only the blocks that link to
-                        one); player-season-stats (a club or nation scope
-                        keeps its current players, including their rows for
-                        other teams this season); player-season-history (club
-                        and nation scopes select players by current
-                        membership); training (only the manager's own club has
-                        these, so any other club returns no rows); mentoring
-                        (only the manager's own club has these, so any other
-                        club returns no rows); tactics (only the manager's own
+                        stages, competitions, competition-reputations,
+                        nations, fixtures, officials, league-tables, transfer-
+                        windows, transfer-offers, loan-offers, competition-
+                        rules, player-match-stats, team-match-stats, player-
+                        season-stats, competition-player-stats, competition-
+                        team-stats, player-season-history, stadiums, finances,
+                        sponsorships, facilities, affiliates, job-vacancies,
+                        staff, staff-lists, injury-types, injuries, training,
+                        mentoring, squad-planner, tactics, set-pieces,
+                        selections; board-requests (only the manager's own
                         club has these, so any other club returns no rows);
-                        set-pieces (only the manager's own club has these, so
-                        any other club returns no rows); selections (only the
+                        player-promises (only the manager's own club has
+                        these, so any other club returns no rows);
+                        competition-rules (a rules block's competition is read
+                        from the table stored after it, so --competition
+                        returns only the blocks that link to one); player-
+                        season-stats (a club or nation scope keeps its current
+                        players, including their rows for other teams this
+                        season); player-season-history (club and nation scopes
+                        select players by current membership); training (only
+                        the manager's own club has these, so any other club
+                        returns no rows); mentoring (only the manager's own
+                        club has these, so any other club returns no rows);
+                        tactics (only the manager's own club has these, so any
+                        other club returns no rows); set-pieces (only the
                         manager's own club has these, so any other club
-                        returns no rows)
+                        returns no rows); selections (only the manager's own
+                        club has these, so any other club returns no rows)
 
 options:
   -h, --help            show this help message and exit

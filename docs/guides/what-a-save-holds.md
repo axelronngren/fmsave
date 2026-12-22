@@ -142,7 +142,8 @@ names as verified. Team type labels remain unconfirmed.
 
 `stages()`, `competitions()`, `fixtures()`, `officials()`, `league_tables()`, `competition_rules()`,
 `transfer_windows()`, `player_match_stats()`, `team_match_stats()`, `player_season_stats()`,
-`player_season_history()`, `competition_player_stats()`, `competition_team_stats()`
+`player_season_history()`, `competition_player_stats()`, `competition_team_stats()`,
+`competition_reputations()`
 
 Fixtures provide dates, teams, rounds and scores where fmsave can decode an unambiguous result.
 
@@ -165,6 +166,11 @@ histories stored within player records. Coverage varies by save and player; it i
 career match log. Empty output passes validation when every player explicitly has no stored
 history.
 Incomplete or unresolved histories fail the reader checks.
+
+On FM27 build `27.2.1+2536568`, `competition_reputations()` returns competition reputation
+(0 to 200) and confederation rank. The fields are unconfirmed; a stored 0 is kept and probably
+means "not set", and an empty rank is `None`. Competitions that fail a rejection check are
+skipped and reported in the reader checks.
 
 On FM27 build `27.2.1+2536568`, `competition_player_stats()` and `competition_team_stats()`
 read the per-competition player and team tables. Their competition id is linked by teams and

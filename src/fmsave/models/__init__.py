@@ -8,6 +8,7 @@ from fmsave.models.clubs import Club, ClubGender, Team
 from fmsave.models.common import CodedValue, ContractEndSource, TransferValueState
 from fmsave.models.competition_objectives import CompetitionObjective, CompetitionObjectiveKind
 from fmsave.models.competition_player_stats import CompetitionPlayerStats
+from fmsave.models.competition_reputation import CompetitionReputation
 from fmsave.models.competition_team_stats import CompetitionTeamStats
 from fmsave.models.competitions import Competition, CompetitionRound, Stage
 from fmsave.models.contracts import (
@@ -132,6 +133,7 @@ __all__ = [
     "CompetitionObjective",
     "CompetitionObjectiveKind",
     "CompetitionPlayerStats",
+    "CompetitionReputation",
     "CompetitionRound",
     "CompetitionRules",
     "CompetitionTeamStats",

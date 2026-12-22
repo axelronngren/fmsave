@@ -29,6 +29,7 @@ TABLE_RECORD_TYPES = (
     fmsave.PendingContractRenewal,
     fmsave.Stage,
     fmsave.Competition,
+    fmsave.CompetitionReputation,
     fmsave.Nation,
     fmsave.PlayerSeasonHistory,
     fmsave.Fixture,

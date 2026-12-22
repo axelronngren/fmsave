@@ -60,6 +60,7 @@ from fmsave.models.captaincy import Captaincy
 from fmsave.models.clubs import Club
 from fmsave.models.competition_objectives import CompetitionObjective
 from fmsave.models.competition_player_stats import CompetitionPlayerStats
+from fmsave.models.competition_reputation import CompetitionReputation
 from fmsave.models.competition_team_stats import CompetitionTeamStats
 from fmsave.models.competitions import Competition, Stage
 from fmsave.models.contracts import Contract
@@ -126,12 +127,17 @@ from fmsave.readers.board_requests import (
     read_competition_objectives,
 )
 from fmsave.readers.clubs import ClubIndex
+from fmsave.readers.competition_reputation import (
+    find_competition_reputation_layout,
+    read_competition_reputations,
+)
 from fmsave.readers.competition_tables import (
     build_competition_rows,
     find_competition_tables_layout,
     read_competition_frames,
     read_raw_competition_tables,
 )
+from fmsave.readers.competitions import find_competition_id_pair_layout
 from fmsave.readers.facilities import find_facility_layout, read_club_facilities
 from fmsave.readers.finances import find_finance_layouts, read_club_finances
 from fmsave.readers.fixtures import build_fixtures_with_offsets
@@ -284,6 +290,7 @@ HISTORY_SELECTORS_CACHE_KEY = "player_history_selectors"
 OMITTED_HISTORY_SELECTORS_CACHE_KEY = "omitted_player_history_selectors"
 PLAYER_SEASON_STATS_TABLE_CACHE_KEY = "table:player_season_stats"
 COMPETITION_TABLES_CACHE_KEY = "table:competition_tables"
+COMPETITION_REPUTATIONS_TABLE_CACHE_KEY = "table:competition_reputations"
 INJURY_TYPES_TABLE_CACHE_KEY = "table:injury_types"
 INJURIES_TABLE_CACHE_KEY = "table:injuries"
 FINANCE_TABLES_CACHE_KEY = "finance_tables"
@@ -1188,6 +1195,46 @@ class Save:
         """
         context = self._context
         return context.cached(COMPETITIONS_TABLE_CACHE_KEY, self._read_competitions)
+
+    def competition_reputations(self) -> Table[CompetitionReputation]:
+        """Every decodable competition reputation, one row per competition.
+
+        Available only on FM27 build `27.2.1+2536568`. All fields are unconfirmed.
+        `reputation` runs from 0 to 200; a stored 0 is kept and probably means "not set".
+        `confederation_rank` is None when the stored rank is empty. Competitions that fail a
+        rejection rule are skipped rather than guessed; `reader_check("competition_reputations")`
+        reports their counts by reason.
+
+        Raises:
+            UnsupportedGameError: The build has no competition-reputation layout.
+            SaveClosedError: The save is closed.
+            SaveChangedError: The file changed on disk after it was opened.
+            CorruptSaveError: The save is damaged or was being written.
+            ReaderCheckError: A dependency this reader joins through fails.
+        """
+        return self._context.cached(
+            COMPETITION_REPUTATIONS_TABLE_CACHE_KEY, self._read_competition_reputations
+        )
+
+    def _read_competition_reputations(self) -> Table[CompetitionReputation]:
+        context = self._context
+        info = context.info
+        layout = find_competition_reputation_layout(
+            info.section_schemas.get(GAME_DB_SECTION), info.build
+        )
+        id_pair_layout = find_competition_id_pair_layout(None, info.build)
+        with context.section(GAME_DB_SECTION) as game_db:
+            competition_index = context.competition_index()
+            rows, stats = read_competition_reputations(
+                game_db=game_db,
+                competitions=competition_index.competitions,
+                id_pair_layout=id_pair_layout,
+                layout=layout,
+            )
+        check = _checks.check_competition_reputations(stats)
+        self._enforce_checks((check,))
+        self._store_reader_checks((check,))
+        return Table(rows, CompetitionReputation)
 
     def nations(self) -> Table[Nation]:
         """Every save-local nation id paired with its game database id.

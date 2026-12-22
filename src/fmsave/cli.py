@@ -44,6 +44,7 @@ from fmsave.models.captaincy import Captaincy
 from fmsave.models.clubs import Club
 from fmsave.models.competition_objectives import CompetitionObjective
 from fmsave.models.competition_player_stats import CompetitionPlayerStats
+from fmsave.models.competition_reputation import CompetitionReputation
 from fmsave.models.competition_team_stats import CompetitionTeamStats
 from fmsave.models.competitions import Competition, Stage
 from fmsave.models.contracts import Contract
@@ -896,6 +897,17 @@ def _player_season_history_rows(career_save: fmsave.Save, scope: _ExportScope) -
     return (row for row in history if row.player_uid in player_uids)
 
 
+def _competition_reputation_rows(career_save: fmsave.Save, scope: _ExportScope) -> Iterable[object]:
+    rows = career_save.competition_reputations()
+    competition_id = scope.competition_id
+    if competition_id is not None:
+        return (row for row in rows if row.competition_id == competition_id)
+    nation_id = scope.nation_id
+    if nation_id is not None:
+        return (row for row in rows if row.nation_id == nation_id)
+    return rows
+
+
 def _competition_player_stats_rows(
     career_save: fmsave.Save, scope: _ExportScope
 ) -> Iterable[object]:
@@ -1124,6 +1136,7 @@ _CLUB_AND_NATION_SCOPES = frozenset(
 )
 _CLUB_SCOPES = frozenset({_CLUB_SCOPE, _MANAGED_CLUB_SCOPE, _EVERY_ROW_SCOPE})
 _COMPETITION_SCOPES = frozenset({_COMPETITION_SCOPE, _EVERY_ROW_SCOPE})
+_COMPETITION_AND_NATION_SCOPES = frozenset({_COMPETITION_SCOPE, _NATION_SCOPE, _EVERY_ROW_SCOPE})
 
 _EXPORT_TABLES: dict[str, _ExportTable] = {
     "players": _ExportTable(Player, _CLUB_AND_NATION_SCOPES, _player_rows),
@@ -1149,6 +1162,9 @@ _EXPORT_TABLES: dict[str, _ExportTable] = {
     ),
     "stages": _ExportTable(Stage, _COMPETITION_SCOPES, _stage_rows),
     "competitions": _ExportTable(Competition, _COMPETITION_SCOPES, _competition_rows),
+    "competition-reputations": _ExportTable(
+        CompetitionReputation, _COMPETITION_AND_NATION_SCOPES, _competition_reputation_rows
+    ),
     "nations": _ExportTable(Nation, frozenset({_NATION_SCOPE, _EVERY_ROW_SCOPE}), _nation_rows),
     "fixtures": _ExportTable(Fixture, _EVERY_SCOPE, _fixture_rows),
     "officials": _ExportTable(Official, _EVERY_ROW_ONLY, _official_rows),

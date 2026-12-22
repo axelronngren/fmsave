@@ -979,3 +979,23 @@ class CompetitionPlayerTableStats:
     frames: int
     tables: int
     records: int
+
+
+@dataclass(frozen=True, slots=True)
+class CompetitionReputationStats:
+    """What the competition-reputation reader read and skipped.
+
+    `skipped` counts competitions left out rather than guessed; the reason counts split
+    them by the check that rejected them.
+    """
+
+    competitions: int
+    records: int
+    skipped: int
+    skipped_no_previous_footer: int
+    skipped_no_database_id: int
+    skipped_rank_list: int
+    skipped_own_id: int
+    skipped_reputation_range: int
+    skipped_reputation_disagreement: int
+    skipped_truncated: int

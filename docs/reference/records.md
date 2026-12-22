@@ -68,7 +68,8 @@ tables' nation fields to `nation_id`, then use `database_id` with an external na
 
 `stages()`, `competitions()`, `fixtures()`, `officials()`, `league_tables()`, `transfer_windows()`,
 `transfer_offers()`, `loan_offers()`, `competition_rules()`, `player_match_stats()`,
-`team_match_stats()`, `competition_player_stats()` and `competition_team_stats()`.
+`team_match_stats()`, `competition_player_stats()`, `competition_team_stats()` and
+`competition_reputations()`.
 
 For player match histories, `position_code` keeps the full stored mask. See
 [MatchPosition](enums.md) for the position labels available on each layout.
@@ -93,7 +94,13 @@ For player match histories, `position_code` keeps the full stored mask. See
 .. autoclass:: fmsave.TeamMatchStats
 .. autoclass:: fmsave.CompetitionPlayerStats
 .. autoclass:: fmsave.CompetitionTeamStats
+.. autoclass:: fmsave.CompetitionReputation
 ```
+
+`competition_reputations()` reads each competition's reputation (0 to 200) and confederation
+rank on FM27 build `27.2.1+2536568`. All its fields are unconfirmed. A stored reputation of 0
+is kept and probably means "not set"; an empty rank or nation is `None`. Competitions that
+fail a rejection check are skipped and counted in the reader's check anomalies.
 
 `competition_player_stats()` and `competition_team_stats()` read the per-competition player
 and team tables on FM27 build `27.2.1+2536568`. A table whose teams overlap no fixture
