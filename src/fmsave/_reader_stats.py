@@ -960,3 +960,22 @@ class TeamMatchStatsStats:
     duplicate_keys: int
     rows: int
     with_trailing_walks: int
+
+
+@dataclass(frozen=True, slots=True)
+class CompetitionTeamTableStats:
+    """What the competition team-table reader found and decoded."""
+
+    frames: int
+    tables: int
+    records: int
+    tables_with_player_table: int
+
+
+@dataclass(frozen=True, slots=True)
+class CompetitionPlayerTableStats:
+    """What the competition player-table reader found and decoded."""
+
+    frames: int
+    tables: int
+    records: int

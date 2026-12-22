@@ -59,6 +59,8 @@ from fmsave.models.board_requests import BoardRequest
 from fmsave.models.captaincy import Captaincy
 from fmsave.models.clubs import Club
 from fmsave.models.competition_objectives import CompetitionObjective
+from fmsave.models.competition_player_stats import CompetitionPlayerStats
+from fmsave.models.competition_team_stats import CompetitionTeamStats
 from fmsave.models.competitions import Competition, Stage
 from fmsave.models.contracts import Contract
 from fmsave.models.facilities import ClubFacilities
@@ -124,6 +126,12 @@ from fmsave.readers.board_requests import (
     read_competition_objectives,
 )
 from fmsave.readers.clubs import ClubIndex
+from fmsave.readers.competition_tables import (
+    build_competition_rows,
+    find_competition_tables_layout,
+    read_competition_frames,
+    read_raw_competition_tables,
+)
 from fmsave.readers.facilities import find_facility_layout, read_club_facilities
 from fmsave.readers.finances import find_finance_layouts, read_club_finances
 from fmsave.readers.fixtures import build_fixtures_with_offsets
@@ -275,6 +283,7 @@ PLAYER_SEASON_HISTORY_TABLE_CACHE_KEY = "table:player_season_history"
 HISTORY_SELECTORS_CACHE_KEY = "player_history_selectors"
 OMITTED_HISTORY_SELECTORS_CACHE_KEY = "omitted_player_history_selectors"
 PLAYER_SEASON_STATS_TABLE_CACHE_KEY = "table:player_season_stats"
+COMPETITION_TABLES_CACHE_KEY = "table:competition_tables"
 INJURY_TYPES_TABLE_CACHE_KEY = "table:injury_types"
 INJURIES_TABLE_CACHE_KEY = "table:injuries"
 FINANCE_TABLES_CACHE_KEY = "finance_tables"
@@ -401,6 +410,13 @@ class _TrainingTables(NamedTuple):
     training: Table[TeamTraining]
     mentoring: Table[MentoringGroup]
     reader_checks: tuple[ReaderCheck, ...]
+
+
+class _CompetitionTables(NamedTuple):
+    """The competition team and player tables, built by one pass over their frames."""
+
+    team: Table[CompetitionTeamStats]
+    player: Table[CompetitionPlayerStats]
 
 
 class _PlayerTables(NamedTuple):
@@ -2352,6 +2368,88 @@ class Save:
         self._enforce_checks((season_check,))
         self._store_reader_checks((season_check,))
         return Table(rows, PlayerSeasonStats)
+
+    def competition_player_stats(self) -> Table[CompetitionPlayerStats]:
+        """Every stored player row of the competition tables, one per player and competition.
+
+        The competition id is linked from the table's teams and the fixture calendar and is
+        None when no competition overlaps enough. This reads the same frames as
+        `competition_team_stats()`; either call builds both tables.
+
+        Raises:
+            UnsupportedGameError: The build has no competition-tables layout.
+            SaveClosedError: The save is closed.
+            SaveChangedError: The file changed on disk after it was opened.
+            CorruptSaveError: The save is damaged or was being written.
+            ReaderCheckError: A dependency this reader joins through fails.
+        """
+        return self._context.cached(
+            COMPETITION_TABLES_CACHE_KEY, self._read_competition_tables
+        ).player
+
+    def competition_team_stats(self) -> Table[CompetitionTeamStats]:
+        """Every stored team row of the competition tables, one per team and competition.
+
+        The competition id is linked from the table's teams and the fixture calendar and is
+        None when no competition overlaps enough. This reads the same frames as
+        `competition_player_stats()`; either call builds both tables.
+
+        Raises:
+            UnsupportedGameError: The build has no competition-tables layout.
+            SaveClosedError: The save is closed.
+            SaveChangedError: The file changed on disk after it was opened.
+            CorruptSaveError: The save is damaged or was being written.
+            ReaderCheckError: A dependency this reader joins through fails.
+        """
+        return self._context.cached(
+            COMPETITION_TABLES_CACHE_KEY, self._read_competition_tables
+        ).team
+
+    def _read_competition_tables(self) -> _CompetitionTables:
+        context = self._context
+        layout = find_competition_tables_layout(context.info.build)
+        players, club_index = self._season_players_and_clubs()
+        player_records = context.player_records()
+        fixtures = self.fixtures()
+        teams_by_competition: dict[int, set[int]] = {}
+        for fixture in fixtures:
+            competition_id = fixture.competition_id
+            if competition_id is None:
+                continue
+            teams = teams_by_competition.setdefault(competition_id, set())
+            teams.add(fixture.home_team_id)
+            teams.add(fixture.away_team_id)
+        names_by_uid = {player.uid: player.name for player in players}
+        players_by_key: dict[int, tuple[int, str | None]] = {}
+        known_player_keys: set[int] = set()
+        for pindex, position in player_records.position_by_pindex.items():
+            key = pindex + 1
+            uid = player_records.uids[position]
+            known_player_keys.add(key)
+            players_by_key[key] = (uid, names_by_uid.get(uid))
+        frames = read_competition_frames(self._container_index, layout)
+        result = read_raw_competition_tables(
+            frames,
+            len(frames),
+            frozenset(known_player_keys),
+            layout,
+        )
+        team_rows, player_rows = build_competition_rows(
+            result,
+            layout,
+            teams_by_competition,
+            players_by_key,
+            club_index.team_to_club,
+            club_index.club_by_uid,
+        )
+        team_check = _checks.check_competition_team_stats(result.team_stats)
+        player_check = _checks.check_competition_player_stats(result.player_stats)
+        self._enforce_checks((team_check, player_check))
+        self._store_reader_checks((team_check, player_check))
+        return _CompetitionTables(
+            Table(team_rows, CompetitionTeamStats),
+            Table(player_rows, CompetitionPlayerStats),
+        )
 
     def player_season_history(self) -> Table[PlayerSeasonHistory]:
         """Archived player statistics, including completed seasons retained by the save.

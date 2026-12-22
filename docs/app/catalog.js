@@ -75,6 +75,19 @@ const STAT_NAMES = {
   headers_won_percent: ["Hdr %", "Headers won ratio"], tackle_completion_percent: ["Tck %", "Tackle completion"],
   shots_on_target_percent: ["SoT %", "Shots on target ratio"], conversion_percent: ["Conv %", "Conversion rate"],
   save_percent: ["Sv %", "Save ratio"], expected_goals_per_shot: ["xG/shot", "xG per shot"],
+  team_goals_for_on_pitch: ["Team GF", "Team goals for on pitch"], team_goals_against_on_pitch: ["Team GA", "Team goals against on pitch"],
+  matches_won: ["Won", "Matches won"], matches_lost: ["Lost", "Matches lost"],
+  penalties_faced: ["Pens faced", "Penalties faced"], penalties_saved: ["Pens svd", "Penalties saved"],
+  penalty_save_percent: ["Pen sv %", "Penalty save ratio"], expected_goals_on_target_faced: ["xGoT faced", "Expected goals on target faced"],
+  minutes_since_goal_conceded: ["Min since conc", "Minutes since goal conceded"], free_kick_goals: ["FK gls", "Free kick goals"],
+  second_yellow_red_cards: ["2nd yel", "Second yellow red cards"], goals_minus_expected_goals: ["Gls - xG", "Goals minus expected goals"],
+  touches_in_opposition_box: ["Opp box", "Touches in opposition box"],
+  short_passes_attempted: ["Short att", "Short passes attempted"], short_passes_completed: ["Short cmp", "Short passes completed"],
+  short_pass_completion_percent: ["Short %", "Short pass completion"],
+  medium_passes_attempted: ["Med att", "Medium passes attempted"], medium_passes_completed: ["Med cmp", "Medium passes completed"],
+  medium_pass_completion_percent: ["Med %", "Medium pass completion"],
+  long_passes_attempted: ["Long att", "Long passes attempted"], long_passes_completed: ["Long cmp", "Long passes completed"],
+  long_pass_completion_percent: ["Long %", "Long pass completion"],
 };
 // fmsave's season-stats columns that have a per-90 rate.
 const PER_90 = [
@@ -84,15 +97,18 @@ const PER_90 = [
   "open_play_crosses_completed", "dribbles", "distance_km", "high_intensity_sprints", "aerial_challenges_attempted",
   "headers_won", "key_headers", "tackles_completed", "key_tackles", "interceptions", "possession_won", "possession_lost",
   "pressures_attempted", "pressures_completed", "blocks", "shots_blocked", "clearances", "goals_allowed",
+  "expected_goals_on_target_faced", "free_kick_goals", "second_yellow_red_cards", "goals_minus_expected_goals",
+  "touches_in_opposition_box", "short_passes_attempted", "short_passes_completed", "medium_passes_attempted",
+  "medium_passes_completed", "long_passes_attempted", "long_passes_completed",
 ];
 export const STAT_GROUPS = {
-  General: ["apps", "starts", "substitute_appearances", "minutes", "average_rating", "player_of_the_match", "distance_km", "high_intensity_sprints"],
-  Shooting: ["goals", "expected_goals", "non_penalty_expected_goals", "shots", "shots_on_target", "shots_on_target_percent", "conversion_percent", "expected_goals_per_shot", "shots_outside_box", "goals_outside_box", "free_kick_shots", "penalties_taken", "penalties_scored", "offsides"],
+  General: ["apps", "starts", "substitute_appearances", "minutes", "average_rating", "player_of_the_match", "distance_km", "high_intensity_sprints", "team_goals_for_on_pitch", "team_goals_against_on_pitch", "matches_won", "matches_lost", "minutes_since_goal_conceded", "touches_in_opposition_box"],
+  Shooting: ["goals", "expected_goals", "non_penalty_expected_goals", "goals_minus_expected_goals", "shots", "shots_on_target", "shots_on_target_percent", "conversion_percent", "expected_goals_per_shot", "shots_outside_box", "goals_outside_box", "free_kick_shots", "free_kick_goals", "penalties_taken", "penalties_scored", "offsides"],
   Creating: ["assists", "expected_assists", "key_passes", "open_play_key_passes", "clear_cut_chances_created", "dribbles", "crosses_attempted", "crosses_completed", "cross_completion_percent", "open_play_crosses_attempted", "open_play_crosses_completed", "open_play_cross_completion_percent"],
-  Passing: ["passes_attempted", "passes_completed", "pass_completion_percent", "progressive_passes"],
+  Passing: ["passes_attempted", "passes_completed", "pass_completion_percent", "progressive_passes", "short_passes_attempted", "short_passes_completed", "short_pass_completion_percent", "medium_passes_attempted", "medium_passes_completed", "medium_pass_completion_percent", "long_passes_attempted", "long_passes_completed", "long_pass_completion_percent"],
   Defending: ["tackles_attempted", "tackles_completed", "tackle_completion_percent", "key_tackles", "interceptions", "possession_won", "possession_lost", "pressures_attempted", "pressures_completed", "blocks", "shots_blocked", "clearances", "aerial_challenges_attempted", "headers_won", "headers_won_percent", "key_headers", "mistakes_leading_to_goal"],
-  Goalkeeping: ["clean_sheets", "goals_allowed", "shots_on_target_faced", "saves_held", "saves_parried", "saves_tipped", "save_percent", "expected_goals_prevented"],
-  Discipline: ["fouls_made", "fouls_against", "yellow_cards", "red_cards"],
+  Goalkeeping: ["clean_sheets", "goals_allowed", "shots_on_target_faced", "saves_held", "saves_parried", "saves_tipped", "save_percent", "expected_goals_prevented", "expected_goals_on_target_faced", "penalties_faced", "penalties_saved", "penalty_save_percent"],
+  Discipline: ["fouls_made", "fouls_against", "yellow_cards", "red_cards", "second_yellow_red_cards"],
 };
 const LOWER_IS_BETTER = new Set([
   "attributes_dirtiness", "attributes_injury_proneness", "personality_controversy", "possession_lost", "mistakes_leading_to_goal",

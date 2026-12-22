@@ -43,6 +43,8 @@ from fmsave.models.board_requests import BoardRequest
 from fmsave.models.captaincy import Captaincy
 from fmsave.models.clubs import Club
 from fmsave.models.competition_objectives import CompetitionObjective
+from fmsave.models.competition_player_stats import CompetitionPlayerStats
+from fmsave.models.competition_team_stats import CompetitionTeamStats
 from fmsave.models.competitions import Competition, Stage
 from fmsave.models.contracts import Contract
 from fmsave.models.facilities import ClubFacilities
@@ -894,6 +896,31 @@ def _player_season_history_rows(career_save: fmsave.Save, scope: _ExportScope) -
     return (row for row in history if row.player_uid in player_uids)
 
 
+def _competition_player_stats_rows(
+    career_save: fmsave.Save, scope: _ExportScope
+) -> Iterable[object]:
+    stats = career_save.competition_player_stats()
+    competition_id = scope.competition_id
+    if competition_id is not None:
+        return (row for row in stats if row.competition_id == competition_id)
+    keeps_player = _player_filter(scope)
+    if keeps_player is None:
+        return stats
+    player_uids = _scoped_player_uids(career_save, keeps_player)
+    return (row for row in stats if row.player_uid in player_uids)
+
+
+def _competition_team_stats_rows(career_save: fmsave.Save, scope: _ExportScope) -> Iterable[object]:
+    stats = career_save.competition_team_stats()
+    competition_id = scope.competition_id
+    if competition_id is not None:
+        return (row for row in stats if row.competition_id == competition_id)
+    if scope.club_uids is None and scope.nation_id is None:
+        return stats
+    keeps_club = _club_uid_filter(career_save, scope)
+    return (row for row in stats if keeps_club(row.club_uid))
+
+
 def _stadium_rows(career_save: fmsave.Save, scope: _ExportScope) -> Iterable[object]:
     """A club or nation scope keeps a ground the scope's clubs own or play their home games at.
 
@@ -1143,6 +1170,16 @@ _EXPORT_TABLES: dict[str, _ExportTable] = {
         _CLUB_AND_NATION_SCOPES,
         _player_season_stats_rows,
         note=_SEASON_STATS_NOTE,
+    ),
+    "competition-player-stats": _ExportTable(
+        CompetitionPlayerStats,
+        _EVERY_SCOPE,
+        _competition_player_stats_rows,
+    ),
+    "competition-team-stats": _ExportTable(
+        CompetitionTeamStats,
+        _EVERY_SCOPE,
+        _competition_team_stats_rows,
     ),
     "player-season-history": _ExportTable(
         PlayerSeasonHistory,

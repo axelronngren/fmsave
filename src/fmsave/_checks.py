@@ -61,7 +61,9 @@ from fmsave._package import __version__
 from fmsave._reader_stats import (
     AffiliateStats,
     ClubStats,
+    CompetitionPlayerTableStats,
     CompetitionStats,
+    CompetitionTeamTableStats,
     ContractStats,
     FacilityStats,
     FinanceStats,
@@ -211,6 +213,188 @@ _FM27_PRESSURES_VERIFIED_FIELDS = frozenset(
         "PlayerSeasonStats.pressures_completed_per_90",
     }
 )
+_FM27_27_2_1_SEASON_FIELDS_VERIFIED = frozenset(
+    {
+        "PlayerSeasonStats.team_goals_for_on_pitch",
+        "PlayerSeasonStats.team_goals_against_on_pitch",
+        "PlayerSeasonStats.matches_won",
+        "PlayerSeasonStats.matches_lost",
+        "PlayerSeasonStats.expected_goals_on_target_faced",
+        "PlayerSeasonStats.expected_goals_on_target_faced_per_90",
+        "PlayerSeasonStats.minutes_since_goal_conceded",
+        "PlayerSeasonStats.free_kick_goals",
+        "PlayerSeasonStats.free_kick_goals_per_90",
+        "PlayerSeasonStats.second_yellow_red_cards",
+        "PlayerSeasonStats.second_yellow_red_cards_per_90",
+        "PlayerSeasonStats.goals_minus_expected_goals",
+        "PlayerSeasonStats.goals_minus_expected_goals_per_90",
+    }
+)
+_FM27_COMPETITION_PLAYER_VERIFIED_FIELDS = frozenset(
+    {
+        "CompetitionPlayerStats.player_key",
+        "CompetitionPlayerStats.player_uid",
+        "CompetitionPlayerStats.player_name",
+        "CompetitionPlayerStats.team_id",
+        "CompetitionPlayerStats.club_uid",
+        "CompetitionPlayerStats.club_name",
+        "CompetitionPlayerStats.club_short_name",
+        "CompetitionPlayerStats.expected_goals",
+        "CompetitionPlayerStats.expected_assists",
+        "CompetitionPlayerStats.expected_goals_on_target_faced",
+        "CompetitionPlayerStats.expected_goals_faced_for_saves",
+        "CompetitionPlayerStats.set_piece_expected_assists",
+        "CompetitionPlayerStats.open_play_expected_assists",
+        "CompetitionPlayerStats.non_penalty_expected_goals",
+        "CompetitionPlayerStats.minutes",
+        "CompetitionPlayerStats.passes_attempted",
+        "CompetitionPlayerStats.passes_completed",
+        "CompetitionPlayerStats.tackles_attempted",
+        "CompetitionPlayerStats.tackles_completed",
+        "CompetitionPlayerStats.dribbles",
+        "CompetitionPlayerStats.shots",
+        "CompetitionPlayerStats.shots_on_target",
+        "CompetitionPlayerStats.fouls_made",
+        "CompetitionPlayerStats.fouls_against",
+        "CompetitionPlayerStats.distance_km",
+        "CompetitionPlayerStats.offsides",
+        "CompetitionPlayerStats.crosses_attempted",
+        "CompetitionPlayerStats.crosses_completed",
+        "CompetitionPlayerStats.key_passes",
+        "CompetitionPlayerStats.key_tackles",
+        "CompetitionPlayerStats.key_headers",
+        "CompetitionPlayerStats.interceptions",
+        "CompetitionPlayerStats.mistakes_leading_to_goal",
+        "CompetitionPlayerStats.saves_held",
+        "CompetitionPlayerStats.saves_parried",
+        "CompetitionPlayerStats.saves_tipped",
+        "CompetitionPlayerStats.aerial_challenges_attempted",
+        "CompetitionPlayerStats.headers_won",
+        "CompetitionPlayerStats.shots_blocked",
+        "CompetitionPlayerStats.clear_cut_chances_created",
+        "CompetitionPlayerStats.blocks",
+        "CompetitionPlayerStats.free_kick_goals",
+        "CompetitionPlayerStats.possession_won",
+        "CompetitionPlayerStats.possession_lost",
+        "CompetitionPlayerStats.clearances",
+        "CompetitionPlayerStats.shots_on_target_faced",
+        "CompetitionPlayerStats.substitute_appearances",
+        "CompetitionPlayerStats.penalties_taken",
+        "CompetitionPlayerStats.penalties_scored",
+        "CompetitionPlayerStats.penalties_faced",
+        "CompetitionPlayerStats.penalties_saved",
+        "CompetitionPlayerStats.assists",
+        "CompetitionPlayerStats.team_goals_for",
+        "CompetitionPlayerStats.team_goals_against",
+        "CompetitionPlayerStats.matches_won",
+        "CompetitionPlayerStats.matches_lost",
+        "CompetitionPlayerStats.yellow_cards",
+        "CompetitionPlayerStats.red_cards",
+        "CompetitionPlayerStats.player_of_the_match",
+        "CompetitionPlayerStats.clean_sheets",
+        "CompetitionPlayerStats.goals",
+        "CompetitionPlayerStats.highest_rating",
+        "CompetitionPlayerStats.lowest_rating",
+        "CompetitionPlayerStats.progressive_passes",
+        "CompetitionPlayerStats.high_intensity_sprints",
+        "CompetitionPlayerStats.pressures_attempted",
+        "CompetitionPlayerStats.pressures_completed",
+        "CompetitionPlayerStats.open_play_key_passes",
+        "CompetitionPlayerStats.open_play_crosses_attempted",
+        "CompetitionPlayerStats.open_play_crosses_completed",
+        "CompetitionPlayerStats.goalkeeper_appearances",
+        "CompetitionPlayerStats.rating_sum",
+        "CompetitionPlayerStats.appearances",
+        "CompetitionPlayerStats.rated_appearances",
+        "CompetitionPlayerStats.goals_allowed",
+        "CompetitionPlayerStats.average_rating",
+        "CompetitionPlayerStats.starts",
+        "CompetitionPlayerStats.expected_saves",
+        "CompetitionPlayerStats.expected_save_percent",
+        "CompetitionPlayerStats.expected_goals_conceded_per_90",
+        "CompetitionPlayerStats.expected_goals_prevented",
+        "CompetitionPlayerStats.expected_goals_prevented_leaderboard",
+    }
+)
+_FM27_COMPETITION_TEAM_VERIFIED_FIELDS = frozenset(
+    {
+        "CompetitionTeamStats.team_id",
+        "CompetitionTeamStats.club_uid",
+        "CompetitionTeamStats.club_name",
+        "CompetitionTeamStats.club_short_name",
+        "CompetitionTeamStats.matches_played",
+        "CompetitionTeamStats.home_matches_played",
+        "CompetitionTeamStats.attendance_sum",
+        "CompetitionTeamStats.highest_attendance",
+        "CompetitionTeamStats.lowest_attendance",
+        "CompetitionTeamStats.possession_sum",
+        "CompetitionTeamStats.attendance_percent_of_capacity_sum",
+        "CompetitionTeamStats.expected_goals",
+        "CompetitionTeamStats.expected_goals_against",
+        "CompetitionTeamStats.ground_sellouts",
+        "CompetitionTeamStats.form_all",
+        "CompetitionTeamStats.form_home",
+        "CompetitionTeamStats.form_away",
+        "CompetitionTeamStats.won_streak",
+        "CompetitionTeamStats.lost_streak",
+        "CompetitionTeamStats.without_losing_streak",
+        "CompetitionTeamStats.without_winning_streak",
+        "CompetitionTeamStats.without_conceding_streak",
+        "CompetitionTeamStats.without_scoring_streak",
+        "CompetitionTeamStats.scored_streak",
+        "CompetitionTeamStats.passes_completed",
+        "CompetitionTeamStats.passes_attempted",
+        "CompetitionTeamStats.fouls_made",
+        "CompetitionTeamStats.fouls_against",
+        "CompetitionTeamStats.tackles_completed",
+        "CompetitionTeamStats.tackles_attempted",
+        "CompetitionTeamStats.headers_won",
+        "CompetitionTeamStats.aerial_challenges_attempted",
+        "CompetitionTeamStats.crosses_completed",
+        "CompetitionTeamStats.crosses_attempted",
+        "CompetitionTeamStats.dribbles",
+        "CompetitionTeamStats.shots_on_target",
+        "CompetitionTeamStats.shots",
+        "CompetitionTeamStats.shots_on_target_against",
+        "CompetitionTeamStats.shots_against",
+        "CompetitionTeamStats.blocks",
+        "CompetitionTeamStats.possession_lost",
+        "CompetitionTeamStats.possession_won",
+        "CompetitionTeamStats.clearances",
+        "CompetitionTeamStats.interceptions",
+        "CompetitionTeamStats.minutes_since_last_goal",
+        "CompetitionTeamStats.points",
+        "CompetitionTeamStats.clean_sheets",
+        "CompetitionTeamStats.goals_for",
+        "CompetitionTeamStats.goals_against",
+        "CompetitionTeamStats.penalties_taken",
+        "CompetitionTeamStats.penalties_scored",
+        "CompetitionTeamStats.penalties_conceded",
+        "CompetitionTeamStats.goals_from_corners",
+        "CompetitionTeamStats.goals_from_corners_against",
+        "CompetitionTeamStats.goals_from_indirect_free_kicks",
+        "CompetitionTeamStats.goals_from_indirect_free_kicks_against",
+        "CompetitionTeamStats.goals_from_direct_free_kicks",
+        "CompetitionTeamStats.goals_from_direct_free_kicks_against",
+        "CompetitionTeamStats.yellow_cards",
+        "CompetitionTeamStats.red_cards",
+        "CompetitionTeamStats.matches_won",
+        "CompetitionTeamStats.matches_lost",
+        "CompetitionTeamStats.passes_attempted_against",
+        "CompetitionTeamStats.passes_completed_against",
+        "CompetitionTeamStats.non_penalty_expected_goals",
+        "CompetitionTeamStats.progressive_passes",
+        "CompetitionTeamStats.high_intensity_sprints",
+        "CompetitionTeamStats.opposition_passes_per_defensive_action_sum",
+        "CompetitionTeamStats.final_third_passes",
+        "CompetitionTeamStats.final_third_passes_against",
+        "CompetitionTeamStats.set_piece_expected_assists",
+        "CompetitionTeamStats.set_piece_expected_assists_against",
+        "CompetitionTeamStats.average_attendance",
+        "CompetitionTeamStats.average_possession",
+        "CompetitionTeamStats.average_attendance_percent_of_capacity",
+    }
+)
 # The fixture and lookup use the same reference on the registered FM27 calendar.
 _FM27_REFEREE_VERIFIED_FIELDS = frozenset({"Fixture.referee_id", "Official.referee_id"})
 _FM27_ACADEMY_VERIFIED_FIELDS = frozenset(
@@ -258,6 +442,8 @@ TEAM_MATCH_STATS_READER = "team_match_stats"
 _MATCH_REPORTS_SECTION = "match_stats_cfg"
 SEASON_HISTORY_READER = "player_season_history"
 SEASON_STATS_READER = "player_season_stats"
+COMPETITION_PLAYER_STATS_READER = "competition_player_stats"
+COMPETITION_TEAM_STATS_READER = "competition_team_stats"
 INJURY_TYPES_READER = "injury_types"
 INJURIES_READER = "injuries"
 FINANCES_READER = "finances"
@@ -1641,6 +1827,32 @@ def check_season_stats(
                 "unresolved_teams": stats.rows - stats.teams_resolved,
             }
         ),
+    )
+
+
+def check_competition_team_stats(stats: CompetitionTeamTableStats) -> ReaderCheck:
+    """Report the competition team-table reader's counts."""
+    return ReaderCheck(
+        COMPETITION_TEAM_STATS_READER,
+        stats.records,
+        (),
+        FrozenMapping(
+            {
+                "frames": stats.frames,
+                "tables": stats.tables,
+                "tables_with_player_table": stats.tables_with_player_table,
+            }
+        ),
+    )
+
+
+def check_competition_player_stats(stats: CompetitionPlayerTableStats) -> ReaderCheck:
+    """Report the competition player-table reader's counts."""
+    return ReaderCheck(
+        COMPETITION_PLAYER_STATS_READER,
+        stats.records,
+        (),
+        FrozenMapping({"frames": stats.frames, "tables": stats.tables}),
     )
 
 
@@ -3317,6 +3529,11 @@ def validate_save(career_save: Save, *, include_staff_candidates: bool = False) 
                 (LOAN_OFFERS_READER, career_save.loan_offers),
             )
     reader_tables += ((CAPTAINCY_READER, career_save.captaincy),)
+    if save_info.build == "27.2.1+2536568":
+        reader_tables += (
+            (COMPETITION_TEAM_STATS_READER, career_save.competition_team_stats),
+            (COMPETITION_PLAYER_STATS_READER, career_save.competition_player_stats),
+        )
     if save_info.game in ("FM26", "FM27") and _MATCH_REPORTS_SECTION in save_info.section_schemas:
         reader_tables += ((TEAM_MATCH_STATS_READER, career_save.team_match_stats),)
     if include_staff_candidates:
@@ -3485,6 +3702,22 @@ def validate_save(career_save: Save, *, include_staff_candidates: bool = False) 
                 and (season_stats_report.record_count or 0) > 0
             ):
                 fm27_verified |= _FM27_27_2_1_SEASON_VERIFIED_FIELDS
+                fm27_verified |= _FM27_27_2_1_SEASON_FIELDS_VERIFIED
+        if save_info.build == "27.2.1+2536568":
+            if any(
+                validation.reader == COMPETITION_PLAYER_STATS_READER
+                and validation.status == "ok"
+                and (validation.record_count or 0) > 0
+                for validation in validations
+            ):
+                fm27_verified |= _FM27_COMPETITION_PLAYER_VERIFIED_FIELDS
+            if any(
+                validation.reader == COMPETITION_TEAM_STATS_READER
+                and validation.status == "ok"
+                and (validation.record_count or 0) > 0
+                for validation in validations
+            ):
+                fm27_verified |= _FM27_COMPETITION_TEAM_VERIFIED_FIELDS
         if planner_has_resolved_rank and any(
             validation.reader == SQUAD_PLANNER_READER
             and validation.status == "ok"

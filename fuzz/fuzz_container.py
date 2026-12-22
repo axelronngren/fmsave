@@ -47,6 +47,8 @@ READER_NAMES = (
     "team_match_stats",
     "player_season_stats",
     "player_season_history",
+    "competition_player_stats",
+    "competition_team_stats",
     "finances",
     "sponsorships",
     "facilities",

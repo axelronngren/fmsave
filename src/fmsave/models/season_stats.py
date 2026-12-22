@@ -47,10 +47,16 @@ class PlayerSeasonStats:
     """One player's stats for one competition type and one team this season.
 
     A competition type with no games has no row. Goalkeepers get `saves_held`, `saves_parried`,
-    `saves_tipped` and `shots_on_target_faced`; everyone else gets
-    `aerial_challenges_attempted`, `headers_won`, `open_play_crosses_completed`, and
-    `blocks`. The other set is None. A player counts as a goalkeeper when GK is one of
-    their natural positions.
+    `saves_tipped`, `shots_on_target_faced`, `penalties_faced`, `penalties_saved`,
+    `expected_goals_on_target_faced` and `minutes_since_goal_conceded`; everyone else gets
+    `aerial_challenges_attempted`, `headers_won`, `open_play_crosses_completed`, `blocks`,
+    `tackles_attempted`, `tackles_completed`, `free_kick_goals`, `second_yellow_red_cards`
+    and `touches_in_opposition_box`. Clearances are available for both roles on FM27
+    current-season rows. The other set is None. A player counts as a goalkeeper when GK is one
+    of their natural positions.
+
+    Some short, medium and long pass counts and touches in the opposition box are zero for every
+    player in leagues without full match detail: a stored 0 can mean "not recorded".
 
     Rates: most counts have a `_per_90` version (such as `goals_per_90`), plus
     `pass_completion_percent`, `cross_completion_percent`,
@@ -148,6 +154,36 @@ class PlayerSeasonStats:
             (unconfirmed).
         penalties_saved: Penalties saved by a goalkeeper on the FM27 27.2.1 current-season layout
             (unconfirmed).
+        team_goals_for_on_pitch: Team goals scored while the player was on the pitch; None
+            when the build's layout does not carry the field.
+        team_goals_against_on_pitch: Team goals conceded while the player was on the pitch;
+            None when the build's layout does not carry the field.
+        matches_won: Team matches won while the player was on the pitch; None when the build's
+            layout does not carry the field.
+        matches_lost: Team matches lost while the player was on the pitch; None when the
+            build's layout does not carry the field.
+        expected_goals_on_target_faced: Expected goals on target faced as goalkeeper; None for
+            an outfield player or an older layout.
+        minutes_since_goal_conceded: Minutes since the goalkeeper's team last conceded; None
+            for an outfield player or an older layout.
+        free_kick_goals: Goals from free kicks; None for a goalkeeper or an older layout.
+        second_yellow_red_cards: Second-yellow red cards; None for a goalkeeper or an older
+            layout.
+        goals_minus_expected_goals: Goals minus expected goals; None on an older layout.
+        touches_in_opposition_box: Touches in the opposition box, where 0 can mean not recorded;
+            None for a goalkeeper or an older layout (unconfirmed).
+        short_passes_attempted: Short passes attempted, where 0 can mean not recorded; None
+            on an older layout (unconfirmed).
+        short_passes_completed: Short passes completed, where 0 can mean not recorded; None
+            on an older layout (unconfirmed).
+        medium_passes_attempted: Medium passes attempted, where 0 can mean not recorded; None
+            on an older layout (unconfirmed).
+        medium_passes_completed: Medium passes completed, where 0 can mean not recorded; None
+            on an older layout (unconfirmed).
+        long_passes_attempted: Long passes attempted, where 0 can mean not recorded; None on
+            an older layout (unconfirmed).
+        long_passes_completed: Long passes completed, where 0 can mean not recorded; None on
+            an older layout (unconfirmed).
         minutes_since_last_goal: Minutes since the most recent goal in the overall club row.
             None for goalless players, whose screen displays zero, and for other rows.
     """
@@ -218,6 +254,22 @@ class PlayerSeasonStats:
     saves_tipped: int | None
     shots_on_target_faced: int | None
     expected_goals_prevented: float
+    team_goals_for_on_pitch: int | None
+    team_goals_against_on_pitch: int | None
+    matches_won: int | None
+    matches_lost: int | None
+    expected_goals_on_target_faced: float | None
+    minutes_since_goal_conceded: int | None
+    free_kick_goals: int | None
+    second_yellow_red_cards: int | None
+    goals_minus_expected_goals: float | None
+    touches_in_opposition_box: int | None
+    short_passes_attempted: int | None
+    short_passes_completed: int | None
+    medium_passes_attempted: int | None
+    medium_passes_completed: int | None
+    long_passes_attempted: int | None
+    long_passes_completed: int | None
     minutes_since_last_goal: int | None = field(default=None, kw_only=True)
     penalties_faced: int | None = field(default=None, kw_only=True)
     penalties_saved: int | None = field(default=None, kw_only=True)
@@ -260,6 +312,21 @@ class PlayerSeasonStats:
         "key_headers_per_90",
         "tackles_completed_per_90",
         "key_tackles_per_90",
+        "expected_goals_on_target_faced_per_90",
+        "free_kick_goals_per_90",
+        "second_yellow_red_cards_per_90",
+        "goals_minus_expected_goals_per_90",
+        "touches_in_opposition_box_per_90",
+        "short_passes_attempted_per_90",
+        "short_passes_completed_per_90",
+        "medium_passes_attempted_per_90",
+        "medium_passes_completed_per_90",
+        "long_passes_attempted_per_90",
+        "long_passes_completed_per_90",
+        "short_pass_completion_percent",
+        "medium_pass_completion_percent",
+        "long_pass_completion_percent",
+        "penalty_save_percent",
         "interceptions_per_90",
         "possession_won_per_90",
         "possession_lost_per_90",
@@ -295,7 +362,7 @@ class PlayerSeasonStats:
 
     @property
     def tackle_completion_percent(self) -> float | None:
-        """Tackles completed, as a percentage of tackles attempted."""
+        """Tackles completed, as a percentage of tackles attempted, or None for a goalkeeper."""
         return _percent(self.tackles_completed, self.tackles_attempted)
 
     @property
@@ -458,8 +525,83 @@ class PlayerSeasonStats:
 
     @property
     def tackles_completed_per_90(self) -> float | None:
-        """Tackles completed per 90 minutes."""
+        """Tackles completed per 90 minutes, or None for a goalkeeper."""
         return _per_90(self.tackles_completed, self.minutes)
+
+    @property
+    def expected_goals_on_target_faced_per_90(self) -> float | None:
+        """Expected goals on target faced per 90 minutes."""
+        return _per_90(self.expected_goals_on_target_faced, self.minutes)
+
+    @property
+    def free_kick_goals_per_90(self) -> float | None:
+        """Free-kick goals per 90 minutes."""
+        return _per_90(self.free_kick_goals, self.minutes)
+
+    @property
+    def second_yellow_red_cards_per_90(self) -> float | None:
+        """Second-yellow red cards per 90 minutes."""
+        return _per_90(self.second_yellow_red_cards, self.minutes)
+
+    @property
+    def goals_minus_expected_goals_per_90(self) -> float | None:
+        """Goals minus expected goals per 90 minutes."""
+        return _per_90(self.goals_minus_expected_goals, self.minutes)
+
+    @property
+    def touches_in_opposition_box_per_90(self) -> float | None:
+        """Touches in the opposition box per 90 minutes."""
+        return _per_90(self.touches_in_opposition_box, self.minutes)
+
+    @property
+    def short_passes_attempted_per_90(self) -> float | None:
+        """Short passes attempted per 90 minutes."""
+        return _per_90(self.short_passes_attempted, self.minutes)
+
+    @property
+    def short_passes_completed_per_90(self) -> float | None:
+        """Short passes completed per 90 minutes."""
+        return _per_90(self.short_passes_completed, self.minutes)
+
+    @property
+    def medium_passes_attempted_per_90(self) -> float | None:
+        """Medium passes attempted per 90 minutes."""
+        return _per_90(self.medium_passes_attempted, self.minutes)
+
+    @property
+    def medium_passes_completed_per_90(self) -> float | None:
+        """Medium passes completed per 90 minutes."""
+        return _per_90(self.medium_passes_completed, self.minutes)
+
+    @property
+    def long_passes_attempted_per_90(self) -> float | None:
+        """Long passes attempted per 90 minutes."""
+        return _per_90(self.long_passes_attempted, self.minutes)
+
+    @property
+    def long_passes_completed_per_90(self) -> float | None:
+        """Long passes completed per 90 minutes."""
+        return _per_90(self.long_passes_completed, self.minutes)
+
+    @property
+    def short_pass_completion_percent(self) -> float | None:
+        """Short passes completed, as a percentage of short passes attempted."""
+        return _percent(self.short_passes_completed, self.short_passes_attempted)
+
+    @property
+    def medium_pass_completion_percent(self) -> float | None:
+        """Medium passes completed, as a percentage of medium passes attempted."""
+        return _percent(self.medium_passes_completed, self.medium_passes_attempted)
+
+    @property
+    def long_pass_completion_percent(self) -> float | None:
+        """Long passes completed, as a percentage of long passes attempted."""
+        return _percent(self.long_passes_completed, self.long_passes_attempted)
+
+    @property
+    def penalty_save_percent(self) -> float | None:
+        """Penalties saved, as a percentage of penalties faced."""
+        return _percent(self.penalties_saved, self.penalties_faced)
 
     @property
     def key_tackles_per_90(self) -> float | None:
@@ -551,6 +693,15 @@ register_field_statuses(
         "headers_won",
         "tackles_attempted",
         "tackles_completed",
+        "team_goals_for_on_pitch",
+        "team_goals_against_on_pitch",
+        "matches_won",
+        "matches_lost",
+        "expected_goals_on_target_faced",
+        "minutes_since_goal_conceded",
+        "free_kick_goals",
+        "second_yellow_red_cards",
+        "goals_minus_expected_goals",
         "interceptions",
         "possession_won",
         "pressures_attempted",
@@ -597,6 +748,10 @@ register_field_statuses(
         "aerial_challenges_attempted_per_90",
         "headers_won_per_90",
         "tackles_completed_per_90",
+        "expected_goals_on_target_faced_per_90",
+        "free_kick_goals_per_90",
+        "second_yellow_red_cards_per_90",
+        "goals_minus_expected_goals_per_90",
         "interceptions_per_90",
         "possession_won_per_90",
         "pressures_attempted_per_90",
@@ -619,6 +774,13 @@ register_field_statuses(
         "penalties_saved",
         "non_penalty_expected_goals",
         "possession_lost",
+        "touches_in_opposition_box",
+        "short_passes_attempted",
+        "short_passes_completed",
+        "medium_passes_attempted",
+        "medium_passes_completed",
+        "long_passes_attempted",
+        "long_passes_completed",
         "open_play_cross_completion_percent",
         "conversion_percent",
         "expected_goals_per_shot",
@@ -632,5 +794,16 @@ register_field_statuses(
         "key_tackles_per_90",
         "blocks_per_90",
         "shots_blocked_per_90",
+        "touches_in_opposition_box_per_90",
+        "short_passes_attempted_per_90",
+        "short_passes_completed_per_90",
+        "medium_passes_attempted_per_90",
+        "medium_passes_completed_per_90",
+        "long_passes_attempted_per_90",
+        "long_passes_completed_per_90",
+        "short_pass_completion_percent",
+        "medium_pass_completion_percent",
+        "long_pass_completion_percent",
+        "penalty_save_percent",
     ),
 )

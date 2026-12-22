@@ -595,6 +595,131 @@ def test_a_goalkeeper_gets_save_rates_and_no_outfield_rates() -> None:
 def test_every_rate_is_exported_and_has_a_status() -> None:
     names = column_names(PlayerSeasonStats)
     assert names[-len(PlayerSeasonStats.COMPUTED_FIELDS) :] == PlayerSeasonStats.COMPUTED_FIELDS
-    assert len(PlayerSeasonStats.COMPUTED_FIELDS) == 46
+    assert len(PlayerSeasonStats.COMPUTED_FIELDS) == 61
     for name in PlayerSeasonStats.COMPUTED_FIELDS:
         assert fmsave.field_status(PlayerSeasonStats, name) in ("verified", "unconfirmed")
+
+
+FM27_BUILD = "27.2.1+2536568"
+FM27_LAYOUT = find_season_stats_layout(FM27_BUILD)
+
+
+def test_fm27_goalkeeper_line_reads_penalties_and_no_tackles() -> None:
+    from tests.fixtures.season_stats import fm27_stat_line
+
+    record = ExampleRecord(
+        key=KEEPER_PINDEX + 1,
+        own_slots=own_slots(
+            overall=fm27_stat_line(
+                minutes=900,
+                starts=10,
+                penalties_faced=5,
+                penalties_saved=3,
+                saves_held=16,
+                saves_parried=20,
+                saves_tipped=8,
+                shots_on_target_faced=57,
+                expected_goals_on_target_faced=12.5,
+                minutes_since_goal_conceded=420,
+            )
+        ),
+    )
+    body = season_stats_body([record])
+    players = {KEEPER_PINDEX: SeasonPlayer(KEEPER_UID, "Sam Sample", OWN_TEAM, True)}
+    rows, _ = build_season_stats(
+        walk_season_stats(body, FM27_LAYOUT, FILE_NAME), body, players, {}, {}, FM27_LAYOUT
+    )
+    row = rows[0]
+    assert (row.penalties_faced, row.penalties_saved) == (5, 3)
+    assert (row.tackles_attempted, row.tackles_completed) == (None, None)
+    assert row.expected_goals_on_target_faced == 12.5
+    assert row.minutes_since_goal_conceded == 420
+    assert row.tackle_completion_percent is None
+    assert row.tackles_completed_per_90 is None
+
+
+def test_fm27_outfield_line_reads_new_fields_and_tackles() -> None:
+    from tests.fixtures.season_stats import fm27_stat_line
+
+    record = ExampleRecord(
+        key=OUTFIELD_PINDEX + 1,
+        own_slots=own_slots(
+            overall=fm27_stat_line(
+                minutes=900,
+                starts=10,
+                goals=4,
+                expected_goals=3.5,
+                team_goals_for_on_pitch=12,
+                team_goals_against_on_pitch=7,
+                matches_won=6,
+                matches_lost=2,
+                free_kick_goals=1,
+                second_yellow_red_cards=1,
+                goals_minus_expected_goals=0.5,
+                touches_in_opposition_box=33,
+                tackles_attempted=22,
+                tackles_completed=16,
+                short_passes_attempted=120,
+                short_passes_completed=110,
+                medium_passes_attempted=60,
+                medium_passes_completed=50,
+                long_passes_attempted=20,
+                long_passes_completed=12,
+            )
+        ),
+    )
+    body = season_stats_body([record])
+    players = {OUTFIELD_PINDEX: SeasonPlayer(OUTFIELD_UID, "Alex Example", OWN_TEAM, False)}
+    rows, _ = build_season_stats(
+        walk_season_stats(body, FM27_LAYOUT, FILE_NAME), body, players, {}, {}, FM27_LAYOUT
+    )
+    row = rows[0]
+    assert (row.penalties_faced, row.penalties_saved) == (None, None)
+    assert (row.tackles_attempted, row.tackles_completed) == (22, 16)
+    assert (
+        row.team_goals_for_on_pitch,
+        row.team_goals_against_on_pitch,
+        row.matches_won,
+        row.matches_lost,
+    ) == (12, 7, 6, 2)
+    assert (row.free_kick_goals, row.second_yellow_red_cards) == (1, 1)
+    assert row.goals_minus_expected_goals == 0.5
+    assert row.touches_in_opposition_box == 33
+    assert (
+        row.short_passes_attempted,
+        row.short_passes_completed,
+        row.medium_passes_attempted,
+        row.medium_passes_completed,
+        row.long_passes_attempted,
+        row.long_passes_completed,
+    ) == (120, 110, 60, 50, 20, 12)
+    assert row.short_pass_completion_percent == pytest.approx(100 * 110 / 120)
+    assert row.tackle_completion_percent == pytest.approx(100 * 16 / 22)
+
+
+def test_fm27_new_season_fields_are_unconfirmed_where_the_spec_says_so() -> None:
+    for name in (
+        "penalties_faced",
+        "penalties_saved",
+        "penalty_save_percent",
+        "touches_in_opposition_box",
+        "short_passes_attempted",
+        "short_passes_completed",
+        "medium_passes_attempted",
+        "medium_passes_completed",
+        "long_passes_attempted",
+        "long_passes_completed",
+    ):
+        assert fmsave.field_status(PlayerSeasonStats, name) == "unconfirmed"
+    for name in (
+        "team_goals_for_on_pitch",
+        "team_goals_against_on_pitch",
+        "matches_won",
+        "matches_lost",
+        "expected_goals_on_target_faced",
+        "minutes_since_goal_conceded",
+        "free_kick_goals",
+        "second_yellow_red_cards",
+        "goals_minus_expected_goals",
+    ):
+        assert fmsave.field_status(PlayerSeasonStats, name) == "verified"

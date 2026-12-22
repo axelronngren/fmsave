@@ -67,8 +67,8 @@ tables' nation fields to `nation_id`, then use `database_id` with an external na
 ## Competitions
 
 `stages()`, `competitions()`, `fixtures()`, `officials()`, `league_tables()`, `transfer_windows()`,
-`transfer_offers()`, `loan_offers()`, `competition_rules()`, `player_match_stats()` and
-`team_match_stats()`.
+`transfer_offers()`, `loan_offers()`, `competition_rules()`, `player_match_stats()`,
+`team_match_stats()`, `competition_player_stats()` and `competition_team_stats()`.
 
 For player match histories, `position_code` keeps the full stored mask. See
 [MatchPosition](enums.md) for the position labels available on each layout.
@@ -91,7 +91,16 @@ For player match histories, `position_code` keeps the full stored mask. See
 .. autoclass:: fmsave.RulesRound
 .. autoclass:: fmsave.PlayerMatchStats
 .. autoclass:: fmsave.TeamMatchStats
+.. autoclass:: fmsave.CompetitionPlayerStats
+.. autoclass:: fmsave.CompetitionTeamStats
 ```
+
+`competition_player_stats()` and `competition_team_stats()` read the per-competition player
+and team tables on FM27 build `27.2.1+2536568`. A table whose teams overlap no fixture
+competition closely enough keeps `competition_id` empty. Some added season-stat and team-stat
+counts are 0 for players in leagues without full match detail: a stored 0 can mean "not
+recorded". The period fields in `CompetitionPlayerStats` restart during the season and are not
+season totals.
 
 ## Season statistics
 
@@ -115,6 +124,11 @@ Starts, substitute appearances, minutes, goals, assists, clean sheets, and goals
 matched the game on FM27 27.1.1. The same fields matched when the career was saved again
 on 27.2.0. Validation marks these fields verified on those builds when the player database
 schema matches and the season statistics reader passes its checks and returns rows.
+
+On FM27 build `27.2.1+2536568`, goalkeeper lines read penalties faced and saved where outfield
+lines read tackles, and additional team and player counts are read. Some of those added counts
+are 0 for everyone in leagues without full match detail: a stored 0 can mean "not recorded".
+The unconfirmed fields keep their status.
 
 ```{eval-rst}
 .. autoclass:: fmsave.PlayerSeasonStats

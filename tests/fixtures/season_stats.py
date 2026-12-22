@@ -140,3 +140,46 @@ def season_stats_body(
     """The whole section body: header, records, the zero that ends the list, the footer."""
     payload = b"".join(record.to_bytes() for record in records) + b"\x00" + footer
     return section_body(".dat", schema, payload)
+
+
+FM27_LINE_BYTES = 155
+FM27_LINE_MARKER = b"\x01\x07"
+# The FM27 line keeps the FM26 fields and adds the later fields. Role-specific fields at the
+# same offset are both named so a test can set whichever role it builds.
+FM27_LINE_FIELDS: Mapping[str, tuple[int, str, int]] = {
+    **LINE_FIELDS,
+    "team_goals_for_on_pitch": (19, "<H", 1),
+    "team_goals_against_on_pitch": (21, "<H", 1),
+    "matches_won": (23, "<H", 1),
+    "matches_lost": (25, "<H", 1),
+    "tackles_attempted": (31, "<H", 1),
+    "tackles_completed": (33, "<H", 1),
+    "penalties_faced": (31, "<H", 1),
+    "penalties_saved": (33, "<H", 1),
+    "saves_held": (35, "<H", 1),
+    "saves_parried": (37, "<H", 1),
+    "saves_tipped": (69, "<H", 1),
+    "shots_on_target_faced": (83, "<H", 1),
+    "expected_goals_on_target_faced": (57, "<H", 100),
+    "minutes_since_goal_conceded": (63, "<H", 1),
+    "free_kick_goals": (85, "<H", 1),
+    "second_yellow_red_cards": (97, "<H", 1),
+    "goals_minus_expected_goals": (129, "<h", 100),
+    "touches_in_opposition_box": (137, "<H", 1),
+    "short_passes_attempted": (139, "<H", 1),
+    "short_passes_completed": (141, "<H", 1),
+    "medium_passes_attempted": (143, "<H", 1),
+    "medium_passes_completed": (145, "<H", 1),
+    "long_passes_attempted": (147, "<H", 1),
+    "long_passes_completed": (149, "<H", 1),
+}
+
+
+def fm27_stat_line(**values: float) -> bytes:
+    """One 155-byte FM27 line: `01 07`, then each named field at its offset."""
+    line = bytearray(FM27_LINE_BYTES)
+    line[0:2] = FM27_LINE_MARKER
+    for name, value in values.items():
+        offset, code, scale = FM27_LINE_FIELDS[name]
+        struct.pack_into(code, line, offset, round(value * scale))
+    return bytes(line)

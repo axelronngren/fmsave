@@ -1462,6 +1462,54 @@ class SeasonStatsLayout:
 
 
 @dataclass(frozen=True, slots=True)
+class CompetitionTablesLayout:
+    """The competition team and player tables stored together in one span frame.
+
+    The frame head selects the frames to read. `team_marker` locates a team table: the u32
+    following it is a team count within `minimum_teams` to `maximum_teams`, then that many team
+    records follow from `team_head_offset`. A record is a flag byte holding `team_flag_value`,
+    a `team_head_bytes` head starting at the flag's offset plus `team_head_offset`, `form_list_count`
+    counted form lists of at most `form_maximum_entries` bytes, `streak_count` streaks of
+    `streak_bytes` opening with `streak_marker`, and a `team_tail_bytes` tail.
+
+    The player table follows at the first candidate at least `player_gap_bytes` past the last team
+    record and before the next team table. A candidate has `player_count_byte_value` at each of
+    `player_count_byte_back_offsets` bytes before its start, a u32 record count at
+    `player_count_back_offset` bytes before its start within the recorder bounds, and
+    `player_record_bytes` per record. Every record's key and team id are at `player_key_offset`
+    and `player_team_offset`. Field tuples hold (name, offset, format code, units per public
+    unit), offsets relative to each part's start.
+    """
+
+    frame_head: bytes
+    team_marker: bytes
+    minimum_teams: int
+    maximum_teams: int
+    team_flag_value: int
+    team_head_offset: int
+    team_head_bytes: int
+    form_list_count: int
+    form_maximum_entries: int
+    streak_count: int
+    streak_marker: int
+    streak_bytes: int
+    team_tail_bytes: int
+    player_gap_bytes: int
+    player_count_back_offset: int
+    player_count_byte_back_offsets: tuple[int, int]
+    player_count_byte_value: int
+    player_record_bytes: int
+    minimum_player_records: int
+    maximum_player_records: int
+    player_key_offset: int
+    player_team_offset: int
+    team_head_fields: tuple[tuple[str, int, str, int], ...]
+    team_tail_fields: tuple[tuple[str, int, str, int], ...]
+    player_fields: tuple[tuple[str, int, str, int], ...]
+    competition_overlap_minimum: float
+
+
+@dataclass(frozen=True, slots=True)
 class TaggedStreamLayout:
     """The repeating record shape of the game's tagged stream.
 
@@ -2622,6 +2670,7 @@ type Layout = (
     | TaggedStreamLayout
     | TransferWindowLayout
     | TacticsLayout
+    | CompetitionTablesLayout
     | SeasonStatsLayout
     | SeasonHistoryLayout
     | GateBounds

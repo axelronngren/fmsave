@@ -4,6 +4,12 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Added
+
+- Add `competition_player_stats()` and the `competition-player-stats` export for the FM27 `27.2.1+2536568` competition player table.
+- Add `competition_team_stats()` and the `competition-team-stats` export for the FM27 `27.2.1+2536568` competition team table.
+- Add season-stat team goals, matches won and lost, expected goals on target faced, minutes since conceding, free-kick goals, second-yellow red cards, goals minus expected goals, touches in the opposition box and short, medium and long passes on FM27 `27.2.1+2536568`.
+
 ## [0.23.0] - 2026-12-22
 
 ### Added

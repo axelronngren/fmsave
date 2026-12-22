@@ -41,6 +41,8 @@ TABLE_RECORD_TYPES = (
     fmsave.PlayerMatchStats,
     fmsave.TeamMatchStats,
     fmsave.PlayerSeasonStats,
+    fmsave.CompetitionPlayerStats,
+    fmsave.CompetitionTeamStats,
     fmsave.Stadium,
     fmsave.FinanceMonth,
     fmsave.Sponsorship,

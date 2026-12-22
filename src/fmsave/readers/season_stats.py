@@ -259,6 +259,28 @@ _MINUTES_SINCE_GOAL_POSITION = _ROW_FIELDS.index("minutes_since_last_goal")
 # Omitting a metric must preserve the public model's nullability contract. The
 # role-specific fields were nullable already. Other omissions reflect what each
 # edition supports.
+# The metrics later layouts add; an older layout leaves them absent rather than unsupported.
+_LAYOUT_ADDED_METRICS = frozenset(
+    {
+        "team_goals_for_on_pitch",
+        "team_goals_against_on_pitch",
+        "matches_won",
+        "matches_lost",
+        "expected_goals_on_target_faced",
+        "minutes_since_goal_conceded",
+        "free_kick_goals",
+        "second_yellow_red_cards",
+        "goals_minus_expected_goals",
+        "touches_in_opposition_box",
+        "short_passes_attempted",
+        "short_passes_completed",
+        "medium_passes_attempted",
+        "medium_passes_completed",
+        "long_passes_attempted",
+        "long_passes_completed",
+    }
+)
+
 _NULLABLE_METRICS = frozenset(
     {
         "goals_outside_box",
@@ -274,6 +296,22 @@ _NULLABLE_METRICS = frozenset(
         "saves_parried",
         "saves_tipped",
         "shots_on_target_faced",
+        "team_goals_for_on_pitch",
+        "team_goals_against_on_pitch",
+        "matches_won",
+        "matches_lost",
+        "expected_goals_on_target_faced",
+        "minutes_since_goal_conceded",
+        "free_kick_goals",
+        "second_yellow_red_cards",
+        "goals_minus_expected_goals",
+        "touches_in_opposition_box",
+        "short_passes_attempted",
+        "short_passes_completed",
+        "medium_passes_attempted",
+        "medium_passes_completed",
+        "long_passes_attempted",
+        "long_passes_completed",
     }
 )
 
@@ -285,11 +323,8 @@ def _line_readers(layout: SeasonStatsLayout) -> tuple[_LineReader, _LineReader]:
     Raises:
         ValueError: The layout's fields and the model's fields do not name the same statistics.
     """
-    stored_names = {
-        name for name, *_ in (*layout.fields, *layout.outfield_fields, *layout.goalkeeper_fields)
-    }
     unsupported = frozenset(layout.unsupported_fields)
-    invalid = unsupported - (stored_names & _NULLABLE_METRICS)
+    invalid = unsupported - _NULLABLE_METRICS
     if invalid:
         raise ValueError(
             f"unsupported metric omissions are not nullable stored fields: {sorted(invalid)}"
@@ -311,7 +346,12 @@ def _line_readers(layout: SeasonStatsLayout) -> tuple[_LineReader, _LineReader]:
         shared_names = {name for name, *_ in (*layout.outfield_fields, *layout.goalkeeper_fields)}
         unknown = set(unit_by_name) - set(_ROW_FIELDS)
         missing = (
-            set(_ROW_FIELDS) - set(unit_by_name) - shared_names - unsupported - {"average_rating"}
+            set(_ROW_FIELDS)
+            - set(unit_by_name)
+            - shared_names
+            - unsupported
+            - _LAYOUT_ADDED_METRICS
+            - {"average_rating"}
         )
         if unknown or missing:
             raise ValueError(f"layout and model disagree: {sorted(unknown)} {sorted(missing)}")

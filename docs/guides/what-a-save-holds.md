@@ -142,7 +142,7 @@ names as verified. Team type labels remain unconfirmed.
 
 `stages()`, `competitions()`, `fixtures()`, `officials()`, `league_tables()`, `competition_rules()`,
 `transfer_windows()`, `player_match_stats()`, `team_match_stats()`, `player_season_stats()`,
-`player_season_history()`
+`player_season_history()`, `competition_player_stats()`, `competition_team_stats()`
 
 Fixtures provide dates, teams, rounds and scores where fmsave can decode an unambiguous result.
 
@@ -165,6 +165,13 @@ histories stored within player records. Coverage varies by save and player; it i
 career match log. Empty output passes validation when every player explicitly has no stored
 history.
 Incomplete or unresolved histories fail the reader checks.
+
+On FM27 build `27.2.1+2536568`, `competition_player_stats()` and `competition_team_stats()`
+read the per-competition player and team tables. Their competition id is linked by teams and
+can be `None`. Some added counts, including short, medium and long passes, touches in the
+opposition box and goals from corners, are 0 when a league has no full match detail, so a
+stored 0 can mean "not recorded". The player table's `period_*` figures are period totals,
+not season totals, and its unconfirmed fields keep that status.
 
 Current overall club statistics include `minutes_since_last_goal` for players who have scored.
 Retained match histories include `entered_at_minute` and `left_at_minute` when stored. Their

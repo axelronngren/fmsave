@@ -72,7 +72,8 @@ positional arguments:
                         league-tables, transfer-windows, transfer-offers,
                         loan-offers, competition-rules, player-match-stats,
                         team-match-stats, player-season-stats, player-season-
-                        history, stadiums, finances, sponsorships, facilities,
+                        history, competition-player-stats, competition-team-
+                        stats, stadiums, finances, sponsorships, facilities,
                         affiliates, job-vacancies, staff, staff-lists, injury-
                         types, injuries, training, mentoring, squad-planner,
                         tactics, set-pieces, selections; board-requests (only

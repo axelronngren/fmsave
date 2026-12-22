@@ -22,7 +22,8 @@ the standard readers and reports their results without raising or warning.
    :members: info, closed, reader_check, reader_checks, reader_availability, clubs, players, contracts, suspensions, managed_clubs, board_requests, captaincy, competition_objectives, stages,
        competitions, nations, fixtures, officials, stadiums, transfer_windows, transfer_offers, loan_offers, injury_types, injuries, affiliates,
        job_vacancies, league_tables, competition_rules, player_match_stats, team_match_stats,
-       player_season_stats, player_season_history, finances, sponsorships, facilities, staff, staff_lists, staff_candidates, tactics,
+       player_season_stats, player_season_history, competition_player_stats, competition_team_stats,
+       finances, sponsorships, facilities, staff, staff_lists, staff_candidates, tactics,
        set_pieces, selections, squad_planner, player_promises, agent_contract_discussions,
        pending_contract_renewals, training, mentoring, experimental_span, close
 ```
